@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d1b">
+  <meta name="description" content="Live-Abstimmung zum Internationalen Virtuellen Feuerwerkswettbewerb.">
+  <title>Internationaler Virtueller Feuerwerkswettbewerb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080c19;--panel:rgba(18,25,46,.76);--panel2:rgba(255,255,255,.045);--gold:#e8c77b;--gold2:#a9823e;--muted:#aab2c8;--line:rgba(232,199,123,.25);--white:#f7f4ed;--green:#8bd5b0;--red:#ff9a9a}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;color:var(--white);font-family:Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#26365a 0,#111a31 34%,var(--bg) 75%);overflow-x:hidden}
+    #fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.72}
+    .stars{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(1px 1px at 10% 20%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 80% 15%,#fff8 50%,transparent 100%),radial-gradient(1px 1px at 40% 75%,#fff7 50%,transparent 100%),radial-gradient(1px 1px at 92% 65%,#fff8 50%,transparent 100%);background-size:230px 190px,310px 260px,270px 230px,350px 300px}
+    .wrap{position:relative;z-index:1;width:min(980px,100%);margin:auto;padding:28px 18px 56px}
+    header{text-align:center;padding:24px 0 26px}
+    .eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700}
+    h1{font-family:Cinzel,Georgia,serif;font-size:clamp(1.7rem,5.5vw,3.2rem);line-height:1.16;letter-spacing:.035em;margin:13px auto 10px;max-width:800px;text-shadow:0 4px 28px #0009}
+    .subtitle{color:#c3cada;font-size:.93rem;letter-spacing:.04em}
+    .ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin:20px auto 0;color:var(--gold);font-size:.8rem}
+    .ornament:before,.ornament:after{content:"";height:1px;width:min(90px,18vw);background:linear-gradient(90deg,transparent,var(--gold2))}
+    .ornament:after{transform:rotate(180deg)}
+    .glass{background:linear-gradient(145deg,rgba(27,37,64,.82),rgba(12,18,35,.78));border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #0005,inset 0 1px #ffffff12;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .section{padding:22px;margin:18px 0}
+    h2{font-family:Cinzel,Georgia,serif;font-size:1.2rem;font-weight:600;letter-spacing:.04em;margin:0 0 16px}
+    .muted{color:var(--muted);font-size:.86rem;line-height:1.55}
+    label{display:block;color:#e5dfd1;font-size:.83rem;font-weight:600;margin:0 0 8px}
+    input[type=text],input[type=password]{width:100%;border:1px solid #ffffff27;background:#080e20;color:white;border-radius:12px;padding:14px 15px;font:inherit;outline:none}
+    input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e8c77b20}
+    .loginrow{display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:end}
+    .avatar{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f1d99c,#9b7438);color:#171421;font-weight:800;font-family:Cinzel,serif;font-size:1.05rem;border:2px solid #fff4}
+    .btn{border:0;border-radius:12px;padding:14px 18px;background:linear-gradient(110deg,#f0d99c,#c39a52);color:#1a1920;font:700 .9rem Inter,sans-serif;cursor:pointer;box-shadow:0 8px 22px #0004;transition:transform .18s,filter .18s;width:100%;margin-top:14px;min-height:48px}
+    .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+    .btn.secondary{background:#ffffff0b;border:1px solid var(--line);color:var(--gold);box-shadow:none}
+    .status{padding:12px 14px;border-radius:12px;background:#ffffff09;border:1px solid #ffffff18;margin-top:13px;font-size:.84rem;line-height:1.5}
+    .status.warn{border-color:#e8c77b66;color:#f1d99c}.status.error{border-color:#ff9a9a66;color:#ffb6b6}.status.ok{border-color:#8bd5b066;color:#a8e8c7}
+    .choices{display:grid;gap:11px}
+    .choice{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:14px;border:1px solid #ffffff20;background:var(--panel2);border-radius:15px;cursor:pointer;transition:.2s;min-height:82px}
+    .choice:has(input:checked){border-color:var(--gold);background:linear-gradient(110deg,#d9b96b20,#ffffff08);box-shadow:0 0 0 1px #e8c77b33}
+    .choice input{width:20px;height:20px;accent-color:#e8c77b}
+    .flag{font-size:2rem;text-align:center;filter:drop-shadow(0 3px 4px #0008)}
+    .country{font-weight:700;font-size:.96rem}.song{font-size:.82rem;color:#c1c8d8;margin-top:4px;line-height:1.35}.rank{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-align:right}
+    .counter{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 13px;color:#d8dced;font-size:.85rem}
+    .pips{display:flex;gap:7px}.pip{width:11px;height:11px;border-radius:50%;border:1px solid var(--gold)}.pip.filled{background:var(--gold);box-shadow:0 0 10px #e8c77b88}
+    .leader{display:grid;gap:14px}.result{padding:14px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12}
+    .resulttop{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.88rem;margin-bottom:10px}.resultname{font-weight:700}.resultcount{color:var(--gold);font-weight:700;white-space:nowrap}
+    .track{height:11px;background:#050914;border-radius:20px;overflow:hidden;border:1px solid #ffffff10}.bar{height:100%;width:0;background:linear-gradient(90deg,#9e793d,#f3d996);border-radius:20px;transition:width .75s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 15px #e8c77b66}
+    .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 17px;align-items:end}
+    .pod{padding:12px 6px;text-align:center;border:1px solid var(--line);border-radius:13px;background:#ffffff08;min-width:0}.pod.first{background:linear-gradient(160deg,#d9b96b26,#ffffff08);transform:translateY(-5px);border-color:#e8c77b88}
+    .pod .medal{font-size:1.35rem}.pod strong{display:block;font-size:.78rem;margin:5px 0;overflow-wrap:anywhere}.pod small{color:var(--muted);font-size:.7rem}
+    .participants{display:flex;flex-wrap:wrap;gap:8px}.person{border:1px solid #ffffff20;background:#ffffff08;border-radius:30px;padding:7px 11px;font-size:.78rem;color:#dce1ec}
+    .footer{text-align:center;color:#8f98ad;font-size:.72rem;padding:16px 8px}
+    .hidden{display:none!important}.tiny{font-size:.73rem;color:#8f99b0;line-height:1.5}
+    @media(min-width:700px){.wrap{padding-top:40px}.section{padding:26px}.choices{grid-template-columns:1fr 1fr}.choice:last-child{grid-column:1/-1}.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.section-grid .section{margin:18px 0}}
+    @media(max-width:390px){.wrap{padding-left:12px;padding-right:12px}.section{padding:17px}.choice{grid-template-columns:39px 1fr auto;padding:12px;gap:9px}.flag{font-size:1.7rem}.rank{font-size:.62rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas><div class="stars" aria-hidden="true"></div>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">The International Virtual Fireworks Competition</div>
+    <h1>Internationaler Virtueller<br>Feuerwerkswettbewerb</h1>
+    <div class="subtitle">Die Entscheidung liegt bei euch.</div>
+    <div class="ornament">✦ &nbsp; LIVE VOTING &nbsp; ✦</div>
+  </header>
+
+  <section class="glass section" id="loginPanel">
+    <h2>Teilnehmer-Anmeldung</h2>
+    <p class="muted">Bitte gib deinen Namen ein, um an der Abstimmung teilzunehmen.</p>
+    <div class="loginrow">
+      <div><label for="nameInput">Dein Name <span style="color:var(--gold)">*</span></label><input id="nameInput" type="text" minlength="2" maxlength="30" placeholder="Name (2–30 Zeichen)" autocomplete="name"></div>
+      <div class="avatar" id="avatar">?</div>
+    </div>
+    <button class="btn" id="loginBtn">Zur Abstimmung</button>
+    <div id="loginMessage" class="status hidden" role="status"></div>
+  </section>
+
+  <section class="glass section hidden" id="votePanel">
+    <div class="counter"><span><strong>2 Stimmen vergeben</strong><br><span class="muted">Wähle genau zwei unterschiedliche Länder.</span></span><span class="pips"><i class="pip" id="pip1"></i><i class="pip" id="pip2"></i></span></div>
+    <h2>Deine Favoriten</h2>
+    <div class="choices" id="choices">
+      <label class="choice"><span class="flag">🇮🇹</span><span><span class="country">Italien</span><span class="song">„Wizards in Winter“<br>Trans-Siberian Orchestra</span></span><span class="rank">Beitrag 01<br><input type="checkbox" value="it" aria-label="Italien wählen"></span></label>
+      <label class="choice"><span class="flag">🇫🇷</span><span><span class="country">Frankreich</span><span class="song">„Houdini“<br>Dua Lipa</span></span><span class="rank">Beitrag 02<br><input type="checkbox" value="fr" aria-label="Frankreich wählen"></span></label>
+      <label class="choice"><span class="flag">🇯🇵</span><span><span class="country">Japan</span><span class="song">„Training Season“<br>Dua Lipa</span></span><span class="rank">Beitrag 03<br><input type="checkbox" value="jp" aria-label="Japan wählen"></span></label>
+      <label class="choice"><span class="flag">🇪🇸</span><span><span class="country">Spanien</span><span class="song">„Festival of Light“<br>Piotr Adam Musiał</span></span><span class="rank">Beitrag 04<br><input type="checkbox" value="es" aria-label="Spanien wählen"></span></label>
+      <label class="choice"><span class="flag">🇩🇪</span><span><span class="country">Deutschland</span><span class="song">„Sign of the Times“<br>Harry Styles</span></span><span class="rank">Beitrag 05<br><input type="checkbox" value="de" aria-label="Deutschland wählen"></span></label>
+    </div>
+    <div id="voteMessage" class="status hidden" role="status"></div>
+    <button class="btn" id="submitBtn" disabled>Stimmen endgültig abgeben</button>
+    <p class="tiny">Wichtig: Nach dem Absenden ist deine Teilnahme endgültig. Eine Änderung oder Rücknahme ist nicht vorgesehen.</p>
+  </section>
+
+  <section class="glass section" id="resultsPanel">
+    <h2>Live-Ergebnisübersicht</h2>
+    <div class="counter"><span id="participantCount">0/3 Teilnehmer abgestimmt</span><span class="eyebrow" style="letter-spacing:.12em">LIVE</span></div>
+    <div id="podium" class="podium"></div>
+    <div id="leaderboard" class="leader"></div>
+    <h2 style="margin-top:25px;font-size:1rem">Bereits abgestimmt</h2>
+    <div id="participants" class="participants"><span class="muted">Noch keine Stimmen abgegeben.</span></div>
+    <div id="syncStatus" class="status warn">Demo-Modus: Firebase ist noch nicht konfiguriert. Ergebnisse werden nur auf diesem Gerät gespeichert.</div>
+  </section>
+  <div class="footer">Ein Wettbewerb. Fünf Länder. Deine Entscheidung zählt.</div>
+</main>
+
+<script type="module">
+/*
+  FIREBASE-SETUP (für geräteübergreifende Live-Synchronisation):
+  1) Lege unter https://console.firebase.google.com ein Projekt an.
+  2) Erstelle eine Realtime Database und eine Web-App. Trage die Web-App-Werte unten ein.
+  3) Aktiviere Authentication > Sign-in method > Anonymous.
+  4) Für einen echten Wettbewerb: Schreibe Abstimmungen ausschließlich über eine Cloud Function
+     (oder einen eigenen Server), die Authentifizierung, Teilnehmerlimit und Einmalabgabe serverseitig
+     prüft. Eine reine GitHub-Pages-Datei kann keinen manipulationssicheren Teilnehmerzähler garantieren.
+  5) Die hier implementierte RTDB-Transaktion ist ein einfacher Prototyp. Die Demo-Regeln
+     { ".read": true, ".write": true } sind NICHT für öffentliche Wettbewerbe geeignet.
+  6) Admin-Reset ausschließlich über Firebase Console > Realtime Database > Daten löschen.
+     Kein Admin-Passwort im Frontend hinterlegen: Es wäre für jeden Besucher auslesbar.
+*/
+const firebaseConfig = {
+  apiKey: "DEIN_FIREBASE_API_KEY",
+  authDomain: "DEIN_PROJEKT.firebaseapp.com",
+  databaseURL: "https://DEIN_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "DEIN_PROJEKT",
+  appId: "DEINE_APP_ID"
+};
+const FIREBASE_CONFIGURED = Object.values(firebaseConfig).every(v => v && !String(v).includes("DEIN_"));
+const DB_PATH = "fireworksVoting2026";
+const MAX_PARTICIPANTS = 3;
+const STORAGE_LOCK = "fireworks_voting_lock_v1";
+const STORAGE_STATE = "fireworks_voting_demo_state_v1";
+const entries = [
+  {id:"it",flag:"🇮🇹",country:"Italien",song:"Wizards in Winter",artist:"Trans-Siberian Orchestra"},
+  {id:"fr",flag:"🇫🇷",country:"Frankreich",song:"Houdini",artist:"Dua Lipa"},
+  {id:"jp",flag:"🇯🇵",country:"Japan",song:"Training Season",artist:"Dua Lipa"},
+  {id:"es",flag:"🇪🇸",country:"Spanien",song:"Festival of Light",artist:"Piotr Adam Musiał"},
+  {id:"de",flag:"🇩🇪",country:"Deutschland",song:"Sign of the Times",artist:"Harry Styles"}
+];
+const $ = id => document.getElementById(id);
+let db = null, firebaseFns = null, currentName = "", deviceId = localStorage.getItem("fireworks_device_id");
+if (!deviceId) { deviceId = crypto.randomUUID ? crypto.randomUUID() : "d"+Date.now()+Math.random().toString(16).slice(2); localStorage.setItem("fireworks_device_id",deviceId); }
+let state = {participants:[]}, mode = FIREBASE_CONFIGURED ? "firebase" : "demo";
+const locked = () => { try{return !!localStorage.getItem(STORAGE_LOCK)}catch{return false} };
+const setMessage = (el,msg,type="warn") => {el.textContent=msg;el.className="status "+type;el.classList.remove("hidden")};
+const safeName = s => s.replace(/[<>]/g,"").trim();
+$("nameInput").addEventListener("input",()=>{$("avatar").textContent=(safeName($("nameInput").value).slice(0,1)||"?").toLocaleUpperCase("de-DE")});
+function normalize(data){return data && Array.isArray(data.participants) ? data : {participants:[]};}
+function render(){
+  const totals = Object.fromEntries(entries.map(e=>[e.id,0]));
+  state.participants.forEach(p=>(p.votes||[]).forEach(id=>{if(totals[id]!==undefined)totals[id]++}));
+  const totalVotes = Object.values(totals).reduce((a,b)=>a+b,0);
+  const sorted = [...entries].sort((a,b)=>totals[b.id]-totals[a.id] || entries.findIndex(e=>e.id===a.id)-entries.findIndex(e=>e.id===b.id));
+  $("participantCount").textContent = `${state.participants.length}/${MAX_PARTICIPANTS} Teilnehmer abgestimmt`;
+  $("leaderboard").innerHTML = sorted.map((e,i)=>{
+    const pct = totalVotes ? Math.round(totals[e.id]/totalVotes*100) : 0;
+    return `<div class="result"><div class="resulttop"><span class="resultname">${e.flag} ${e.country} <span style="color:#9ba5ba;font-weight:400">· ${e.song}</span></span><span class="resultcount">${totals[e.id]} · ${pct}%</span></div><div class="track"><div class="bar" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+  const top = sorted.slice(0,3);
+  const order = [top[1],top[0],top[2]].filter(Boolean);
+  $("podium").innerHTML = order.map(e=>{const rank=sorted.indexOf(e)+1;return `<div class="pod ${rank===1?"first":""}"><div class="medal">${rank===1?"👑":rank===2?"🥈":"🥉"}</div><strong>${e.flag} ${e.country}</strong><small>${totals[e.id]} Stimme${totals[e.id]===1?"":"n"} · Platz ${rank}</small></div>`}).join("");
+  $("participants").innerHTML = state.participants.length ? state.participants.map(p=>`<span class="person">✦ ${escapeHtml(p.name)}</span>`).join("") : '<span class="muted">Noch keine Stimmen abgegeben.</span>';
+  const full = state.participants.length >= MAX_PARTICIPANTS;
+  if (full && !locked()) {
+    $("loginBtn").disabled=true;
+    setMessage($("loginMessage"),"Abstimmung beendet: Das Limit von 3 Teilnehmern ist erreicht.","warn");
+  }
+  if (locked()) { $("loginPanel").classList.add("hidden"); $("votePanel").classList.add("hidden"); }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function saveDemo(){localStorage.setItem(STORAGE_STATE,JSON.stringify(state));}
+function loadDemo(){try{state=normalize(JSON.parse(localStorage.getItem(STORAGE_STATE)||'{"participants":[]}'))}catch{state={participants:[]}}render();}
+async function setupFirebase(){
+  try{
+    const appMod=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+    const dbMod=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
+    const app=appMod.initializeApp(firebaseConfig);
+    db=dbMod.getDatabase(app);firebaseFns=dbMod;
+    dbMod.onValue(dbMod.ref(db,DB_PATH),snap=>{state=normalize(snap.val());render();},err=>setMessage($("syncStatus"),"Firebase-Verbindung fehlgeschlagen: "+err.message,"error"));
+    $("syncStatus").textContent="Firebase verbunden · Ergebnisse werden live synchronisiert.";
+    $("syncStatus").className="status ok";
+  }catch(err){mode="demo";setMessage($("syncStatus"),"Firebase konnte nicht geladen werden. Lokaler Demo-Modus: "+err.message,"error");loadDemo();}
+}
+function refreshLockUI(){
+  if(locked()){ $("loginPanel").classList.add("hidden");$("votePanel").classList.add("hidden");return; }
+  if(state.participants.length>=MAX_PARTICIPANTS){$("loginBtn").disabled=true;setMessage($("loginMessage"),"Abstimmung beendet: Das Limit von 3 Teilnehmern ist erreicht.","warn");}
+}
+$("loginBtn").addEventListener("click",()=>{
+  const name=safeName($("nameInput").value);
+  if(name.length<2||name.length>30){setMessage($("loginMessage"),"Bitte gib einen Namen mit 2 bis 30 Zeichen ein.","error");return;}
+  if(locked()){setMessage($("loginMessage"),"Auf diesem Gerät wurde bereits abgestimmt. Eine erneute Teilnahme ist gesperrt.","error");return;}
+  if(state.participants.length>=MAX_PARTICIPANTS){setMessage($("loginMessage"),"Abstimmung beendet: Das Limit von 3 Teilnehmern ist erreicht.","warn");return;}
+  if(state.participants.some(p=>p.deviceId===deviceId)){localStorage.setItem(STORAGE_LOCK,"1");render();return;}
+  currentName=name;
+  $("loginPanel").classList.add("hidden");$("votePanel").classList.remove("hidden");
+});
+$("choices").addEventListener("change",()=>{
+  const checks=[...$("choices").querySelectorAll('input[type="checkbox"]')];
+  const selected=checks.filter(c=>c.checked);
+  if(selected.length>2){selected[selected.length-1].checked=false;}
+  const count=checks.filter(c=>c.checked).length;
+  $("pip1").classList.toggle("filled",count>=1);$("pip2").classList.toggle("filled",count>=2);
+  checks.forEach(c=>{c.disabled=!c.checked&&count>=2});
+  $("submitBtn").disabled=count!==2;
+});
+$("submitBtn").addEventListener("click",async()=>{
+  const votes=[...$("choices").querySelectorAll('input:checked')].map(c=>c.value);
+  if(votes.length!==2||new Set(votes).size!==2)return;
+  $("submitBtn").disabled=true;$("submitBtn").textContent="Wird übermittelt …";
+  const participant={deviceId,name:currentName,votes,submittedAt:Date.now()};
+  try{
+    if(mode==="firebase"){
+      const {ref,runTransaction}=firebaseFns;
+      const result=await runTransaction(ref(db,DB_PATH),current=>{
+        const s=normalize(current);
+        if(s.participants.some(p=>p.deviceId===deviceId)||s.participants.length>=MAX_PARTICIPANTS)return;
+        s.participants.push(participant);return s;
+      });
+      if(!result.committed){
+        state=normalize(result.snapshot.val());render();
+        throw new Error(state.participants.some(p=>p.deviceId===deviceId)?"Dieses Gerät hat bereits abgestimmt.":"Abstimmung beendet: Das Limit von 3 Teilnehmern ist erreicht.");
+      }
+      state=normalize(result.snapshot.val());
+    }else{
+      if(state.participants.some(p=>p.deviceId===deviceId))throw new Error("Dieses Gerät hat bereits abgestimmt.");
+      if(state.participants.length>=MAX_PARTICIPANTS)throw new Error("Abstimmung beendet: Das Limit von 3 Teilnehmern ist erreicht.");
+      state.participants.push(participant);saveDemo();
+    }
+    localStorage.setItem(STORAGE_LOCK,"1");
+    $("votePanel").classList.add("hidden");
+    setMessage($("loginMessage"),"Vielen Dank! Deine zwei Stimmen wurden endgültig abgegeben.","ok");
+    $("loginPanel").classList.remove("hidden");
+    render();
+  }catch(err){
+    setMessage($("voteMessage"),err.message||"Die Abstimmung konnte nicht gespeichert werden.","error");
+    $("submitBtn").disabled=false;$("submitBtn").textContent="Stimmen endgültig abgeben";
+  }
+});
+if(mode==="firebase")setupFirebase();else{loadDemo();setMessage($("syncStatus"),"Demo-/Setup-Modus: Firebase-Konfiguration fehlt. Diese Ansicht synchronisiert nicht zwischen Geräten; Daten liegen nur lokal in diesem Browser.","warn");}
+refreshLockUI();
+
+// Dezente Canvas-Funken und kleine Feuerwerksblüten
+(()=>{
+ const canvas=$("fireworks"),ctx=canvas.getContext("2d");let w,h,dpr,particles=[],bursts=[];
+ function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function burst(){const x=Math.random()*w,y=Math.random()*h*.58,n=22+Math.floor(Math.random()*22),hue=35+Math.random()*22;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=0.5+Math.random()*1.8;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:45+Math.random()*35,max:80,hue, r:.7+Math.random()*1.2})}}
+ function frame(){ctx.clearRect(0,0,w,h);if(Math.random()<.018&&particles.length<220)burst();particles=particles.filter(p=>p.life-->0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.008;ctx.globalAlpha=Math.max(0,p.life/75)*.75;ctx.fillStyle=`hsl(${p.hue},75%,72%)`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}
+ addEventListener("resize",resize);resize();frame();
+})();
+</script>
+</body>
+</html>

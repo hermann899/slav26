@@ -160,9 +160,26 @@ function render(){
     const pct = totalVotes ? Math.round(totals[e.id]/totalVotes*100) : 0;
     return `<div class="result"><div class="resulttop"><span class="resultname">${e.flag} ${e.country} <span style="color:#9ba5ba;font-weight:400">· ${e.song}</span></span><span class="resultcount">${totals[e.id]} · ${pct}%</span></div><div class="track"><div class="bar" style="width:${pct}%"></div></div></div>`;
   }).join("");
-  const top = sorted.slice(0,3);
-  const order = [top[1],top[0],top[2]].filter(Boolean);
-  $("podium").innerHTML = order.map(e=>{const rank=sorted.indexOf(e)+1;return `<div class="pod ${rank===1?"first":""}"><div class="medal">${rank===1?"👑":rank===2?"🥈":"🥉"}</div><strong>${e.flag} ${e.country}</strong><small>${totals[e.id]} Stimme${totals[e.id]===1?"":"n"} · Platz ${rank}</small></div>`}).join("");
+  // Platzierungen erst anzeigen, wenn echte Stimmen vorliegen und die
+  // ersten drei Plätze eindeutig sind. Bei Gleichstand keine Rangfolge vortäuschen.
+  const topThree = sorted.slice(0,3);
+  const thirdScore = topThree[2] ? totals[topThree[2].id] : -1;
+  const tiedInPodiumRange = sorted.some((e, i) =>
+    (i < 3 && sorted.some((other, j) => j > i && totals[other.id] === totals[e.id])) ||
+    (i >= 3 && totals[e.id] === thirdScore)
+  );
+
+  if (totalVotes === 0) {
+    $("podium").innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:16px 8px">Noch keine Stimmen – die Platzierungen erscheinen nach den ersten Abstimmungen.</div>';
+  } else if (tiedInPodiumRange) {
+    $("podium").innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:16px 8px">Aktuell gibt es einen Gleichstand. Eine eindeutige Platzierung steht noch nicht fest.</div>';
+  } else {
+    const order = [topThree[1],topThree[0],topThree[2]].filter(Boolean);
+    $("podium").innerHTML = order.map(e=>{
+      const rank = sorted.findIndex(item => item.id === e.id) + 1;
+      return `<div class="pod ${rank===1?"first":""}"><div class="medal">${rank===1?"👑":rank===2?"🥈":"🥉"}</div><strong>${e.flag} ${e.country}</strong><small>${totals[e.id]} Stimme${totals[e.id]===1?"":"n"} · Platz ${rank}</small></div>`;
+    }).join("");
+  }
   $("participants").innerHTML = state.participants.length ? state.participants.map(p=>`<span class="person">✦ ${escapeHtml(p.name)}</span>`).join("") : '<span class="muted">Noch keine Stimmen abgegeben.</span>';
   const full = state.participants.length >= MAX_PARTICIPANTS;
   if (full && !locked()) {

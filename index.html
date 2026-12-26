@@ -52,7 +52,16 @@
     .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 17px;align-items:end}
     .pod{padding:12px 6px;text-align:center;border:1px solid var(--line);border-radius:13px;background:#ffffff08;min-width:0}.pod.first{background:linear-gradient(160deg,#d9b96b26,#ffffff08);transform:translateY(-5px);border-color:#e8c77b88}
     .pod .medal{font-size:1.35rem}.pod strong{display:block;font-size:.78rem;margin:5px 0;overflow-wrap:anywhere}.pod small{color:var(--muted);font-size:.7rem}
-    .participants{display:flex;flex-wrap:wrap;gap:8px}.person{border:1px solid #ffffff20;background:#ffffff08;border-radius:30px;padding:7px 11px;font-size:.78rem;color:#dce1ec}
+    .participants{display:grid;grid-template-columns:1fr;gap:10px}
+    .person-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #ffffff1c;background:linear-gradient(110deg,#ffffff0b,#ffffff04);border-radius:14px;min-width:0}
+    .person-info{display:flex;align-items:center;gap:10px;min-width:0}
+    .person-avatar{width:35px;height:35px;flex:0 0 35px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e9cf91,#98713a);color:#171421;font-weight:800;font-family:Cinzel,serif}
+    .person-name{font-weight:700;font-size:.88rem;overflow-wrap:anywhere}
+    .person-sub{font-size:.7rem;color:#98a3b9;margin-top:3px}
+    .vote-picks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+    .vote-pick{font-size:.72rem;color:#f0dfb8;background:#d9b96b16;border:1px solid #e8c77b4d;padding:6px 8px;border-radius:9px;white-space:nowrap}
+    .vote-pick b{color:var(--gold);margin-right:4px}
+    @media(max-width:430px){.person-card{align-items:flex-start;flex-direction:column}.vote-picks{justify-content:flex-start;padding-left:45px}}
     .footer{text-align:center;color:#8f98ad;font-size:.72rem;padding:16px 8px}
     .hidden{display:none!important}.tiny{font-size:.73rem;color:#8f99b0;line-height:1.5}
     @media(min-width:700px){.wrap{padding-top:40px}.section{padding:26px}.choices{grid-template-columns:1fr 1fr}.choice:last-child{grid-column:1/-1}.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.section-grid .section{margin:18px 0}}
@@ -129,6 +138,7 @@ const firebaseConfig = {
   projectId: "slav26",
   appId: "1:934603924398:web:4e5ad0e4c25b98dfc99e3f"
 };
+
 const FIREBASE_CONFIGURED = Object.values(firebaseConfig).every(v => v && !String(v).includes("DEIN_"));
 const DB_PATH = "fireworksVoting2026";
 const MAX_PARTICIPANTS = 3;
@@ -180,7 +190,14 @@ function render(){
       return `<div class="pod ${rank===1?"first":""}"><div class="medal">${rank===1?"👑":rank===2?"🥈":"🥉"}</div><strong>${e.flag} ${e.country}</strong><small>${totals[e.id]} Stimme${totals[e.id]===1?"":"n"} · Platz ${rank}</small></div>`;
     }).join("");
   }
-  $("participants").innerHTML = state.participants.length ? state.participants.map(p=>`<span class="person">✦ ${escapeHtml(p.name)}</span>`).join("") : '<span class="muted">Noch keine Stimmen abgegeben.</span>';
+  $("participants").innerHTML = state.participants.length ? state.participants.map((p,index)=>{
+    const picks = (p.votes || []).map((id,i)=>{
+      const entry = entries.find(e=>e.id===id);
+      return entry ? `<span class="vote-pick"><b>${i===0?"1. Wahl":"2. Wahl"}</b>${entry.flag} ${entry.country}</span>` : "";
+    }).join("");
+    const initials = escapeHtml((p.name || "?").trim().slice(0,1).toLocaleUpperCase("de-DE"));
+    return `<div class="person-card"><div class="person-info"><span class="person-avatar">${initials}</span><div><div class="person-name">${escapeHtml(p.name)}</div><div class="person-sub">Teilnehmer ${index+1} · 2 Stimmen abgegeben</div></div></div><div class="vote-picks">${picks || '<span class="vote-pick">Keine Wahlangaben vorhanden</span>'}</div></div>`;
+  }).join("") : '<span class="muted">Noch keine Stimmen abgegeben.</span>';
   const full = state.participants.length >= MAX_PARTICIPANTS;
   if (full && !locked()) {
     $("loginBtn").disabled=true;
@@ -198,7 +215,7 @@ async function setupFirebase(){
     const app=appMod.initializeApp(firebaseConfig);
     db=dbMod.getDatabase(app);firebaseFns=dbMod;
     dbMod.onValue(dbMod.ref(db,DB_PATH),snap=>{state=normalize(snap.val());render();},err=>setMessage($("syncStatus"),"Firebase-Verbindung fehlgeschlagen: "+err.message,"error"));
-    $("syncStatus").textContent="Firebase verbunden · Ergebnisse werden live synchronisiert.";
+    $("syncStatus").textContent="Ergebnisse werden live synchronisiert.";
     $("syncStatus").className="status ok";
   }catch(err){mode="demo";setMessage($("syncStatus"),"Firebase konnte nicht geladen werden. Lokaler Demo-Modus: "+err.message,"error");loadDemo();}
 }
